@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forest App — 多维度产品评审</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+  :root {
+    --green-dark: #2D5016;
+    --green: #4A7C2F;
+    --green-mid: #6B9E47;
+    --green-light: #A8C97F;
+    --green-pale: #E8F4D9;
+    --amber: #C8832A;
+    --amber-light: #F5D4A0;
+    --earth: #8B6340;
+    --cream: #FAF7F0;
+    --text: #1A2910;
+    --muted: #6B7C5A;
+    --border: #D4E4B8;
+    --sky: #7EAFC8;
+    --red: #C0392B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', -apple-system, sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  /* ─── Hero ─── */
+  .hero {
+    background: linear-gradient(160deg, var(--green-dark) 0%, var(--green) 50%, var(--green-mid) 100%);
+    color: #fff;
+    padding: 80px 40px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0; right: 0;
+    height: 60px;
+    background: var(--cream);
+    clip-path: ellipse(55% 100% at 50% 100%);
+  }
+  .hero-trees {
+    position: absolute;
+    bottom: 20px; right: 60px;
+    font-size: 64px;
+    opacity: 0.2;
+    letter-spacing: 8px;
+  }
+  .hero-inner { max-width: 900px; margin: 0 auto; }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+  .hero h1 span { color: var(--green-light); }
+  .hero-sub {
+    font-size: 18px;
+    opacity: 0.85;
+    max-width: 560px;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 32px;
+    margin-top: 36px;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .num {
+    font-size: 32px;
+    font-weight: 700;
+    font-family: 'Noto Serif SC', serif;
+  }
+  .hero-stat .label { font-size: 12px; opacity: 0.7; margin-top: 2px; }
+
+  /* ─── Layout ─── */
+  .page { max-width: 960px; margin: 0 auto; padding: 0 24px 80px; }
+
+  .section { margin-top: 64px; }
+  .section-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 24px;
+    background: var(--green-mid);
+    border-radius: 2px;
+  }
+  .section-sub {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 28px;
+  }
+
+  /* ─── Core Flywheel ─── */
+  .flywheel {
+    background: linear-gradient(135deg, var(--green-dark) 0%, #1E3A0A 100%);
+    border-radius: 20px;
+    padding: 48px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .flywheel::after {
+    content: '🌲';
+    position: absolute;
+    top: 20px; right: 32px;
+    font-size: 80px;
+    opacity: 0.1;
+  }
+  .flywheel-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--green-light);
+  }
+  .flywheel-desc {
+    font-size: 14px;
+    opacity: 0.75;
+    margin-bottom: 36px;
+    max-width: 500px;
+  }
+  .flywheel-steps {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fw-step {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 16px 20px;
+    text-align: center;
+    min-width: 140px;
+    flex: 1;
+  }
+  .fw-step .icon { font-size: 28px; margin-bottom: 8px; }
+  .fw-step .name { font-size: 14px; font-weight: 600; }
+  .fw-step .desc { font-size: 11px; opacity: 0.65; margin-top: 4px; }
+  .fw-arrow {
+    color: var(--green-light);
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  /* ─── Dimension Cards ─── */
+  .dims-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .dim-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 28px;
+    transition: box-shadow 0.2s;
+  }
+  .dim-card:hover { box-shadow: 0 8px 32px rgba(74,124,47,0.12); }
+  .dim-card .dim-icon { font-size: 36px; margin-bottom: 12px; }
+  .dim-card .dim-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 6px;
+  }
+  .dim-card .dim-hook {
+    font-size: 13px;
+    color: var(--amber);
+    font-weight: 600;
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+  .dim-card .dim-body {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .score-bar {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .score-label { font-size: 11px; color: var(--muted); width: 52px; flex-shrink: 0; }
+  .score-track {
+    flex: 1;
+    height: 6px;
+    background: var(--green-pale);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .score-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--green-mid), var(--green-dark));
+    transition: width 1s ease;
+  }
+  .score-val { font-size: 12px; font-weight: 700; color: var(--green-dark); width: 28px; text-align: right; }
+
+  /* ─── Why Stay ─── */
+  .why-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 600px) { .why-grid { grid-template-columns: 1fr; } }
+  .why-card {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    padding: 24px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .why-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--green-pale);
+    color: var(--green-dark);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px;
+    flex-shrink: 0;
+  }
+  .why-card h4 { font-size: 15px; font-weight: 700; color: var(--green-dark); margin-bottom: 6px; }
+  .why-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .why-card .why-theory {
+    display: inline-block;
+    font-size: 11px;
+    background: var(--amber-light);
+    color: var(--amber);
+    border-radius: 4px;
+    padding: 2px 8px;
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
+  /* ─── Psychology Breakdown ─── */
+  .psych-row {
+    display: flex;
+    gap: 16px;
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+  .psych-card {
+    flex: 1;
+    min-width: 200px;
+    background: var(--green-pale);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .psych-card .psych-icon { font-size: 32px; margin-bottom: 10px; }
+  .psych-card h4 { font-size: 15px; font-weight: 700; color: var(--green-dark); margin-bottom: 8px; }
+  .psych-card p { font-size: 13px; color: var(--muted); }
+  .psych-card.highlight { background: var(--green-dark); color: #fff; }
+  .psych-card.highlight h4 { color: var(--green-light); }
+  .psych-card.highlight p { color: rgba(255,255,255,0.7); }
+
+  /* ─── Radar Chart ─── */
+  .radar-wrap {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 40px;
+    display: flex;
+    align-items: center;
+    gap: 48px;
+    flex-wrap: wrap;
+  }
+  .radar-legend { flex: 1; min-width: 200px; }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .legend-item .l-name { font-size: 13px; font-weight: 600; color: var(--green-dark); }
+  .legend-item .l-score { font-size: 20px; font-weight: 700; color: var(--green-dark); margin-left: auto; }
+
+  /* ─── Comparison ─── */
+  .vs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  .vs-table th {
+    background: var(--green-dark);
+    color: #fff;
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+  }
+  .vs-table th:first-child { border-radius: 8px 0 0 0; }
+  .vs-table th:last-child { border-radius: 0 8px 0 0; }
+  .vs-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .vs-table tr:nth-child(even) td { background: var(--green-pale); }
+  .vs-table .tag-green { color: var(--green); font-weight: 600; }
+  .vs-table .tag-red { color: var(--red); font-weight: 600; }
+
+  /* ─── Conclusion ─── */
+  .conclusion {
+    background: linear-gradient(135deg, #1A3A08 0%, var(--green) 100%);
+    border-radius: 20px;
+    padding: 48px;
+    color: #fff;
+    text-align: center;
+  }
+  .conclusion h2 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .conclusion p {
+    font-size: 16px;
+    opacity: 0.85;
+    max-width: 600px;
+    margin: 0 auto 28px;
+  }
+  .conclusion-tags { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .c-tag {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* ─── Tree Timeline ─── */
+  .timeline {
+    position: relative;
+    padding-left: 24px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 8px; bottom: 8px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--green-mid), var(--green-pale));
+    border-radius: 1px;
+  }
+  .tl-item {
+    position: relative;
+    margin-bottom: 28px;
+    padding-left: 20px;
+  }
+  .tl-dot {
+    position: absolute;
+    left: -24px; top: 6px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--green-mid);
+    border: 3px solid var(--cream);
+    box-shadow: 0 0 0 2px var(--green-mid);
+  }
+  .tl-time { font-size: 11px; color: var(--amber); font-weight: 600; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .tl-event { font-size: 15px; font-weight: 700; color: var(--green-dark); margin-bottom: 4px; }
+  .tl-detail { font-size: 13px; color: var(--muted); }
+
+  /* ─── Divider ─── */
+  .divider {
+    text-align: center;
+    margin: 48px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .divider::before {
+    content: '';
+    display: block;
+    height: 1px;
+    background: var(--border);
+    margin-bottom: 16px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-trees">🌳🌲🌴🌲🌳</div>
+  <div class="hero-inner">
+    <div class="hero-tag">产品评审 · Product Review</div>
+    <h1>Forest<span>——</span><br>专注力的<span>情感经济学</span></h1>
+    <p class="hero-sub">为什么一个"种树"的番茄钟，能让用户持续 7 年都舍不得离开？</p>
+    <div class="hero-meta">
+      <div class="hero-stat"><div class="num">10M+</div><div class="label">下载量</div></div>
+      <div class="hero-stat"><div class="num">4.8★</div><div class="label">App Store 评分</div></div>
+      <div class="hero-stat"><div class="num">2M+</div><div class="label">棵真实种植的树</div></div>
+      <div class="hero-stat"><div class="num">2014</div><div class="label">上线至今</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- 留存飞轮 -->
+  <div class="section">
+    <div class="section-title">留存飞轮</div>
+    <p class="section-sub">Forest 的持续使用，不是依赖功能优势，而是一个心理自强化循环</p>
+    <div class="flywheel">
+      <div class="flywheel-title">为什么用户离不开 Forest？</div>
+      <div class="flywheel-desc">每一次专注，都在构筑一种「自我叙事」：我是那种愿意为专注保护树的人。</div>
+      <div class="flywheel-steps">
+        <div class="fw-step"><div class="icon">⏱️</div><div class="name">开始专注</div><div class="desc">种下一棵树</div></div>
+        <div class="fw-arrow">→</div>
+        <div class="fw-step"><div class="icon">😰</div><div class="name">损失厌恶</div><div class="desc">离开 = 树死了</div></div>
+        <div class="fw-arrow">→</div>
+        <div class="fw-step"><div class="icon">🌲</div><div class="name">专注完成</div><div class="desc">树长大，成就感</div></div>
+        <div class="fw-arrow">→</div>
+        <div class="fw-step"><div class="icon">🏡</div><div class="name">森林积累</div><div class="desc">历史可视化</div></div>
+        <div class="fw-arrow">→</div>
+        <div class="fw-step"><div class="icon">🌍</div><div class="name">真实种树</div><div class="desc">行为有意义</div></div>
+        <div class="fw-arrow">→</div>
+        <div class="fw-step"><div class="icon">🪞</div><div class="name">身份认同</div><div class="desc">我是专注的人</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 多维度评审 -->
+  <div class="section">
+    <div class="section-title">六维度评审</div>
+    <p class="section-sub">从产品、心理、设计、商业多角度拆解</p>
+    <div class="dims-grid">
+      <div class="dim-card">
+        <div class="dim-icon">🎮</div>
+        <div class="dim-name">核心机制设计</div>
+        <div class="dim-hook">「种树」把无聊的计时器变成了情感赌注</div>
+        <div class="dim-body">将 Pomodoro 与虚拟养成结合。用户不是在「用计时器」，而是在「保护一棵树」。这一帧的切换彻底改变了行为动机——从外部激励（完成任务）变为避免损失（不让树死）。</div>
+        <div class="score-bar"><span class="score-label">创新性</span><div class="score-track"><div class="score-fill" style="width:90%"></div></div><span class="score-val">9/10</span></div>
+        <div class="score-bar"><span class="score-label">粘性</span><div class="score-track"><div class="score-fill" style="width:92%"></div></div><span class="score-val">9.2</span></div>
+      </div>
+
+      <div class="dim-card">
+        <div class="dim-icon">🎨</div>
+        <div class="dim-name">视觉与情感设计</div>
+        <div class="dim-hook">每棵树都是一段时间的实体化记忆</div>
+        <div class="dim-body">像素风格的树木、随季节变化的森林、不同种类的植物解锁——审美体验远超竞品。用户的森林页面成了「个人专注历史博物馆」，沉没成本随美感积累不断加深。</div>
+        <div class="score-bar"><span class="score-label">美学</span><div class="score-track"><div class="score-fill" style="width:88%"></div></div><span class="score-val">8.8</span></div>
+        <div class="score-bar"><span class="score-label">情感</span><div class="score-track"><div class="score-fill" style="width:94%"></div></div><span class="score-val">9.4</span></div>
+      </div>
+
+      <div class="dim-card">
+        <div class="dim-icon">🌍</div>
+        <div class="dim-name">真实世界意义感</div>
+        <div class="dim-hook">虚拟金币 → 地球上真实种下的树</div>
+        <div class="dim-body">与 Trees for the Future 合作，用户可以用 App 内积分兑换真实树木种植。这让「戒手机」这件个人小事，上升为「我在为环保做贡献」的宏大叙事。意义感是留存最强的驱动力。</div>
+        <div class="score-bar"><span class="score-label">差异化</span><div class="score-track"><div class="score-fill" style="width:96%"></div></div><span class="score-val">9.6</span></div>
+        <div class="score-bar"><span class="score-label">使命感</span><div class="score-track"><div class="score-fill" style="width:91%"></div></div><span class="score-val">9.1</span></div>
+      </div>
+
+      <div class="dim-card">
+        <div class="dim-icon">👥</div>
+        <div class="dim-name">社交账责机制</div>
+        <div class="dim-hook">好友的森林让你不好意思偷懒</div>
+        <div class="dim-body">可以与好友共同种树（共享专注），也可以查看好友的森林状态。「轻社交」策略：不强制比较，但提供足够的社交可见度让用户产生自我约束。组队失败会让双方都枯萎——社交损失厌恶叠加。</div>
+        <div class="score-bar"><span class="score-label">账责感</span><div class="score-track"><div class="score-fill" style="width:80%"></div></div><span class="score-val">8.0</span></div>
+        <div class="score-bar"><span class="score-label">社交黏性</span><div class="score-track"><div class="score-fill" style="width:74%"></div></div><span class="score-val">7.4</span></div>
+      </div>
+
+      <div class="dim-card">
+        <div class="dim-icon">📊</div>
+        <div class="dim-name">数据与习惯反馈</div>
+        <div class="dim-hook">「我今天种了多少棵树」成为新的成就货币</div>
+        <div class="dim-body">每日/每周/月度专注时间统计，可视化趋势图，标签分类（工作/学习/休息）。数据不只是记录，更是「自我进步感」的来源。打卡连续天数的视觉断裂成本极高，让用户不敢轻易中断。</div>
+        <div class="score-bar"><span class="score-label">反馈质量</span><div class="score-track"><div class="score-fill" style="width:83%"></div></div><span class="score-val">8.3</span></div>
+        <div class="score-bar"><span class="score-label">习惯强化</span><div class="score-track"><div class="score-fill" style="width:86%"></div></div><span class="score-val">8.6</span></div>
+      </div>
+
+      <div class="dim-card">
+        <div class="dim-icon">💰</div>
+        <div class="dim-name">商业模式</div>
+        <div class="dim-hook">一次付费 + 口碑传播，靠意义感获客</div>
+        <div class="dim-body">iOS 一次性付费 $1.99，Chrome 扩展免费。没有订阅焦虑，没有付费墙打断体验。用户愿意主动推荐——因为推荐 Forest 等于分享「我是自律的人」的身份信号。获客成本极低，用户 LTV 极高。</div>
+        <div class="score-bar"><span class="score-label">可持续性</span><div class="score-track"><div class="score-fill" style="width:78%"></div></div><span class="score-val">7.8</span></div>
+        <div class="score-bar"><span class="score-label">口碑效应</span><div class="score-track"><div class="score-fill" style="width:92%"></div></div><span class="score-val">9.2</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 用户持续使用的 7 个理由 -->
+  <div class="section">
+    <div class="section-title">用户持续使用的 7 个心理机制</div>
+    <p class="section-sub">不是功能依赖，是心理依赖</p>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-num">1</div>
+        <div>
+          <h4>损失厌恶 — 树死了很心疼</h4>
+          <p>Kahneman 研究表明，损失的痛苦是获得收益的 2.5 倍。中途离开 App 导致树枯萎，这种小小的「损失」足以让用户在临界时刻坚持下去。</p>
+          <span class="why-theory">行为经济学 · Prospect Theory</span>
+        </div>
+      </div>
+
+      <div class="why-card">
+        <div class="why-num">2</div>
+        <div>
+          <h4>进度可见 — 森林越来越美</h4>
+          <p>历史森林页面是用户「专注人生」的全景图。积累 1 年后，用户看到密密麻麻的树林，此时的沉没成本和美学满足感让卸载变得不可思议。</p>
+          <span class="why-theory">目标梯度效应 · Endowment Effect</span>
+        </div>
+      </div>
+
+      <div class="why-card">
+        <div class="why-num">3</div>
+        <div>
+          <h4>意义放大 — 我在种真实的树</h4>
+          <p>个人习惯与环保事业挂钩，让「专注 25 分钟」这个微小行为获得超出自身的道德重量。用户不只是在提高效率，而是在「改变世界」。</p>
+          <span class="why-theory">超然意义感 · Self-Transcendence</span>
+        </div>
+      </div>
+
+      <div class="why-card">
+        <div class="why-num">4</div>
+        <div>
+          <h4>身份认同 — 我就是那种自律的人</h4>
+          <p>长期使用 Forest 让用户将「自律」内化为自我身份的一部分。一旦身份认同形成，维持行为就从「克服诱惑」变成「活出自己」——动机质量跃升。</p>
+          <span class="why-theory">身份基础习惯 · Identity-Based Habits</span>
+        </div>
+      </div>
+
+      <div class="why-card">
+        <div class="why-num">5</div>
+        <div>
+          <h4>社交信号 — 晒森林是炫耀自律的方式</h4>
+          <p>在朋友圈/小红书分享森林截图，既展示专注成果，又传递「我是自律的人」的身份信号。Forest 成了自律的社交货币，用户自发传播。</p>
+          <span class="why-theory">信号理论 · Signaling Theory</span>
+        </div>
+      </div>
+
+      <div class="why-card">
+        <div class="why-num">6</div>
+        <div>
+          <h4>植物解锁 — 还没集齐呢</h4>
+          <p>超过 30 种植物通过专注时长解锁，稀有植物需要大量积累。收集机制触发「完成欲」——用户会因为「还有几种没解锁」而持续使用。</p>
+          <span class="why-theory">收集动机 · Zeigarnik Effect</span>
+        </div>
+      </div>
+
+      <div class="why-card" style="grid-column: span 2;">
+        <div class="why-num">7</div>
+        <div>
+          <h4>摩擦重新设计 — 检查手机的代价变成了「杀死一棵树」</h4>
+          <p>Forest 没有试图让手机变得无聊或屏蔽内容，而是在「用手机」这个行为前放置了一个情感摩擦点。查通知的冲动不再是「vs 意志力」，而是「vs 树的生命」——后者往往更容易赢。这是极其聪明的行为设计：用情感替代强制。</p>
+          <span class="why-theory">摩擦设计 · Friction Design · 情感替代</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 心理层拆解 -->
+  <div class="section">
+    <div class="section-title">Forest 的三层心理架构</div>
+    <p class="section-sub">表面是工具，内核是情感设计</p>
+    <div class="psych-row">
+      <div class="psych-card">
+        <div class="psych-icon">🔧</div>
+        <h4>功能层（表层）</h4>
+        <p>番茄钟计时 + 手机屏蔽 + 数据统计。这一层竞品众多，Forest 并无绝对优势。</p>
+      </div>
+      <div class="psych-card">
+        <div class="psych-icon">❤️</div>
+        <h4>情感层（中层）</h4>
+        <p>树的生死、森林的美感、植物的多样性。将冰冷的计时转化为「陪伴生命成长」的温暖体验。</p>
+      </div>
+      <div class="psych-card highlight">
+        <div class="psych-icon">🧬</div>
+        <h4>意义层（深层）✦ 核心护城河</h4>
+        <p>「我在种真实的树」「我是自律的人」「我的时间被我认真对待了」——这一层建立了竞争壁垒，也是留存的真正来源。</p>
+      </div>
+      <div class="psych-card">
+        <div class="psych-icon">🔄</div>
+        <h4>习惯层（基底）</h4>
+        <p>每日使用形成神经回路，Forest 成为「开始专注」这个行为的固定触发器，切换成本极高。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 与竞品对比 -->
+  <div class="section">
+    <div class="section-title">竞品对比</div>
+    <p class="section-sub">同类番茄钟，Forest 的护城河在哪里</p>
+    <table class="vs-table">
+      <thead>
+        <tr>
+          <th>维度</th>
+          <th>Forest 🌳</th>
+          <th>Pomodoro Timer（通用）</th>
+          <th>Be Focused</th>
+          <th>Focusmate（视频账责）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>核心动机</strong></td>
+          <td><span class="tag-green">损失厌恶 + 意义感</span></td>
+          <td>任务完成</td>
+          <td>任务完成</td>
+          <td>社交压力</td>
+        </tr>
+        <tr>
+          <td><strong>情感设计</strong></td>
+          <td><span class="tag-green">★★★★★ 极强</span></td>
+          <td>★☆☆☆☆ 无</td>
+          <td>★★☆☆☆ 弱</td>
+          <td>★★★☆☆ 中</td>
+        </tr>
+        <tr>
+          <td><strong>历史积累感</strong></td>
+          <td><span class="tag-green">可视化森林全景</span></td>
+          <td>数字统计</td>
+          <td>数字统计</td>
+          <td>会话记录</td>
+        </tr>
+        <tr>
+          <td><strong>现实意义</strong></td>
+          <td><span class="tag-green">真实种树</span></td>
+          <td><span class="tag-red">无</span></td>
+          <td><span class="tag-red">无</span></td>
+          <td><span class="tag-red">无</span></td>
+        </tr>
+        <tr>
+          <td><strong>身份信号</strong></td>
+          <td><span class="tag-green">高（可分享森林）</span></td>
+          <td><span class="tag-red">无</span></td>
+          <td>低</td>
+          <td>中</td>
+        </tr>
+        <tr>
+          <td><strong>主要弱点</strong></td>
+          <td>功能较简单，订阅/高级功能定价模糊</td>
+          <td>无情感连接，极易被替换</td>
+          <td>体验平淡，缺乏动机</td>
+          <td>摩擦大，需要他人配合</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 产品进化时间线 -->
+  <div class="section">
+    <div class="section-title">产品进化时间线</div>
+    <p class="section-sub">从简单计时器到「专注文化」符号</p>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-time">2014</div>
+        <div class="tl-event">Forest 上线 iOS</div>
+        <div class="tl-detail">初版，核心「种树」机制，7 种植物。一次付费 $1.99，迅速获得 App Store 编辑推荐。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-time">2016</div>
+        <div class="tl-event">Android 版本 + Chrome 扩展</div>
+        <div class="tl-detail">跨平台扩展，Chrome 扩展针对电脑端工作场景，覆盖学生和知识工作者。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-time">2017</div>
+        <div class="tl-event">真实种树计划上线</div>
+        <div class="tl-detail">与 Trees for the Future 合作，将虚拟金币兑换为真实树木。这是产品历史上最重要的一次意义升级，口碑传播爆发。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-time">2019-2021</div>
+        <div class="tl-event">社交功能 + 植物库扩充</div>
+        <div class="tl-detail">好友系统、共同专注、30+ 种植物解锁。用户社群在小红书、Twitter 自发形成「晒森林」文化。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-time">2022-2024</div>
+        <div class="tl-event">2M 棵真实种树里程碑</div>
+        <div class="tl-detail">累计种植超过 200 万棵真实树木，成为 App 的核心品牌叙事。用户群体扩展至注重可持续生活的年轻人。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 雷达图（用 SVG 手绘） -->
+  <div class="section">
+    <div class="section-title">综合评分雷达</div>
+    <p class="section-sub">Forest vs 竞品平均水平</p>
+    <div class="radar-wrap">
+      <svg width="300" height="300" viewBox="0 0 300 300">
+        <!-- 背景网格 -->
+        <g opacity="0.15">
+          <polygon points="150,30 255,97 255,203 150,270 45,203 45,97" fill="none" stroke="#4A7C2F" stroke-width="1"/>
+          <polygon points="150,62 228,112 228,188 150,238 72,188 72,112" fill="none" stroke="#4A7C2F" stroke-width="1"/>
+          <polygon points="150,94 201,127 201,173 150,206 99,173 99,127" fill="none" stroke="#4A7C2F" stroke-width="1"/>
+          <polygon points="150,126 174,142 174,158 150,174 126,158 126,142" fill="none" stroke="#4A7C2F" stroke-width="1"/>
+        </g>
+        <!-- 轴线 -->
+        <g stroke="#4A7C2F" stroke-width="1" opacity="0.2">
+          <line x1="150" y1="30" x2="150" y2="270"/>
+          <line x1="45" y1="97" x2="255" y2="203"/>
+          <line x1="255" y1="97" x2="45" y2="203"/>
+        </g>
+        <!-- Forest 数据 (情感设计9.4, 意义感9.6, 留存8.9, 商业7.8, 功能7.5, 社交8.0) -->
+        <polygon points="150,36 248,99 237,195 150,264 62,183 58,108"
+          fill="rgba(74,124,47,0.25)" stroke="#4A7C2F" stroke-width="2.5"/>
+        <!-- 竞品平均 -->
+        <polygon points="150,95 196,122 196,178 150,210 104,178 104,122"
+          fill="rgba(200,131,42,0.15)" stroke="#C8832A" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <!-- 标签 -->
+        <text x="150" y="22" text-anchor="middle" font-size="11" fill="#2D5016" font-weight="600">情感设计</text>
+        <text x="268" y="95" text-anchor="start" font-size="11" fill="#2D5016" font-weight="600">意义感</text>
+        <text x="268" y="215" text-anchor="start" font-size="11" fill="#2D5016" font-weight="600">留存</text>
+        <text x="150" y="286" text-anchor="middle" font-size="11" fill="#2D5016" font-weight="600">商业模式</text>
+        <text x="32" y="215" text-anchor="end" font-size="11" fill="#2D5016" font-weight="600">核心功能</text>
+        <text x="32" y="95" text-anchor="end" font-size="11" fill="#2D5016" font-weight="600">社交</text>
+      </svg>
+      <div class="radar-legend">
+        <div style="font-size:13px; color:var(--muted); margin-bottom:16px;">Forest 在「情感设计」和「意义感」上远超竞品，这两个维度正是留存的核心驱动力。</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green-mid)"></div><span class="l-name">情感设计</span><span class="l-score">9.4</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green-dark)"></div><span class="l-name">意义感 / 真实影响</span><span class="l-score">9.6</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div><span class="l-name">用户留存</span><span class="l-score">8.9</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green-light)"></div><span class="l-name">核心功能</span><span class="l-score">7.5</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div><span class="l-name">社交机制</span><span class="l-score">8.0</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--earth)"></div><span class="l-name">商业模式</span><span class="l-score">7.8</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结论 -->
+  <div class="section">
+    <div class="conclusion">
+      <h2>Forest 的本质：一个让专注「有代价」的工具</h2>
+      <p>大多数生产力 App 试图让工作变得有趣，Forest 走了另一条路——让分心变得「有代价」。它用一棵虚拟树的生死，替代了意志力的消耗。用真实种树的意义，让个人效率与更大叙事挂钩。用美丽的历史森林，让积累本身成为奖励。</p>
+      <p>用户持续使用 Forest 的核心原因：<strong>它不只是帮你管时间，它帮你建构了「我是那种认真对待时间的人」这一身份认同。</strong></p>
+      <div class="conclusion-tags">
+        <span class="c-tag">损失厌恶</span>
+        <span class="c-tag">意义感叠加</span>
+        <span class="c-tag">历史积累</span>
+        <span class="c-tag">身份认同</span>
+        <span class="c-tag">情感摩擦设计</span>
+        <span class="c-tag">社交信号</span>
+        <span class="c-tag">可持续护城河</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">Product Review · Forest App · 2026 · Created with huashu-design</div>
+
+</div>
+
+</body>
+</html>
